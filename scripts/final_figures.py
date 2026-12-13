@@ -133,29 +133,32 @@ def fig_gap(mode):
 def fig_main(mode):
     if mode == "slide":
         return
-    style(8)
-    fig, ax = plt.subplots(1, 4, figsize=(6.9, 1.7), layout="constrained", gridspec_kw={"width_ratios": [1, 1.25, 0.95, 0.95]})
+    style(8.5)  # drawn at the NeurIPS text width (5.5 in), shown at 100%
+    fig, ax = plt.subplots(1, 4, figsize=(5.5, 1.72), layout="constrained", gridspec_kw={"width_ratios": [1, 1.25, 0.95, 0.95]})
     h1 = pd.read_csv(os.path.join(ROOT, "figures", "h1_stats.csv"))
     a = ax[0]
     for j, col in enumerate(("dk90_H1a", "dk90_H1b")):
         d = h1[col].values
         a.scatter(j + np.linspace(-0.12, 0.12, 5), d, s=9, color=INK, zorder=3)
         mu, se = d.mean(), d.std(ddof=1) / np.sqrt(5)
-        a.errorbar(j + 0.32, mu, yerr=2.776 * se, fmt="s", color=L2, ms=3, capsize=2, lw=1.2)
+        a.errorbar(j + 0.32, mu, yerr=2.776 * se, fmt="s", color="black", ms=3, capsize=2, lw=1.2)
     for i in range(5):
         a.plot([-0.12 + 0.06 * i, 0.88 + 0.06 * i], [h1.dk90_H1a[i], h1.dk90_H1b[i]], color="#D0D5DD", lw=0.7, zorder=1)
     a.axhline(5, ls="--", color=MUTED, lw=0.8); a.axhline(0, color="#9AA6B8", lw=0.5)
     a.set_xticks([0, 1]); a.set_xticklabels(["equal\ntime", "equal\naccuracy"]); a.set_xlim(-0.35, 1.55)
-    a.set_ylabel("Δk90 (λ=0 − λ=2)"); a.set_title("(a) paired gap", fontsize=8)
+    a.set_ylabel("Δk90 (λ=0 − λ=2)"); a.set_title("(a) paired gap", fontsize=8.5)
     b = ax[1]
     for s_ in SEEDS:
         r0, r2 = m(f"runs/stablemax_wd0_seed{s_}"), lam2_curve(s_)
         for r, c in ((r0, L0), (r2, L2)):
             r = r.dropna(subset=["k90"])
-            b.plot(100 * r.test_acc, r.k90, color=c, lw=0.8, alpha=0.8)
-        b.scatter(100 * r0.test_acc.iloc[-1], r0.k90.iloc[-1], color=L0, s=8, zorder=4)
-    b.set_xlim(90, 100.3); b.set_ylim(5, 45); b.set_xlabel("test accuracy (%)"); b.set_ylabel("k90")
-    b.set_title("(b) k90 vs. accuracy", fontsize=8)
+            b.plot(np.clip(100 - 100 * r.test_acc, 0.01, None), r.k90, color=c, lw=0.8, alpha=0.8)
+        b.scatter(max(100 - 100 * r0.test_acc.iloc[-1], 0.01), r0.k90.iloc[-1], color=L0, s=8, zorder=4)
+    # x = test error (%) on a reversed log axis, floored at 0.01% (below one test error) so that 100% is drawn
+    b.set_xscale("log"); b.set_xlim(10, 0.008); b.minorticks_off()
+    b.set_xticks([10, 1, 0.1, 0.01]); b.set_xticklabels(["90", "99", "99.9", "100"])
+    b.set_ylim(5, 45); b.set_xlabel("test accuracy (%)"); b.set_ylabel("k90")
+    b.set_title("(b) k90 vs. acc.", fontsize=8.5)
     sw = pd.read_csv(os.path.join(ROOT, "figures", "sweep.csv"))
     xs = {l: i for i, l in enumerate([0.0, 0.1, 0.5, 1.0, 2.0])}
     for _, r in sw.iterrows():
@@ -165,8 +168,8 @@ def fig_main(mode):
         ax[2].scatter(x, r.t99 if ok else 1.5e5, s=7, color=c, facecolors=c if ok else "white", lw=0.8)
         ax[3].scatter(x, r.k90, s=7, color=c)
     ax[2].set_yscale("log"); ax[2].axhline(8e4, color=MUTED, ls=":", lw=0.8)
-    ax[2].set_ylabel("t99 (epochs)"); ax[2].set_title("(c) when it groks", fontsize=8)
-    ax[3].set_ylabel("k90 at 80k"); ax[3].set_ylim(0, 45); ax[3].set_title("(d) how sparse", fontsize=8)
+    ax[2].set_ylabel("t99 (epochs)"); ax[2].set_title("(c) grokking time", fontsize=8.5)
+    ax[3].set_ylabel("k90 at 80k"); ax[3].set_ylim(0, 45); ax[3].set_title("(d) sparsity", fontsize=8.5)
     for a in ax[2:]:
         a.set_xticks(range(5)); a.set_xticklabels(["0", ".1", ".5", "1", "2"]); a.set_xlabel("λ")
     save(fig, "main", mode)
@@ -322,9 +325,9 @@ def fig_modulus(mode):
 def fig_combo(mode):
     if mode == "slide":
         return
-    style(7.5)
+    style(8.5)  # drawn at the NeurIPS text width (5.5 in), shown at 100%
     from matplotlib.lines import Line2D
-    fig, ax = plt.subplots(1, 4, figsize=(6.9, 1.75), layout="constrained", gridspec_kw={"width_ratios": [1.35, 0.95, 0.95, 0.95]})
+    fig, ax = plt.subplots(1, 3, figsize=(5.5, 1.82), layout="constrained", gridspec_kw={"width_ratios": [1.8, 1, 0.95]})
     a = ax[0]
     arms = [("switch_wd2_seed{s}", "switch80k_wd2_seed{s}", L2, "λ=2 on"), ("switch_wd0_seed{s}", "switch80k_wd0_seed{s}", L0, "λ=0"),
             ("exact40k_wd0_seed{s}", "exact40k_wd0_seed{s}", GOLD, "λ=0 exact"), ("shrink40k_wd0_seed{s}", None, GRAY, "shrunk, λ=0")]
@@ -339,10 +342,10 @@ def fig_combo(mode):
     a.set_xscale("log"); a.set_xlim(100, 4.1e4); a.set_ylim(8, 54); a.set_ylabel("k90")
     # x is plotted as (epochs after the switch) + 100 so that the switch itself (0) fits on the log axis
     a.minorticks_off(); a.set_xticks([100, 1100, 10100]); a.set_xticklabels(["0", "1k", "10k"])
-    a.set_xlabel("epochs after switch (log, +100)")
+    a.set_xlabel("epochs after switch")
     a.legend([Line2D([], [], color=c, lw=1.2) for *_, c, _ in arms], [l for *_, l in arms], frameon=False, ncol=2,
-             fontsize=6, loc="upper left", borderaxespad=0, handlelength=1.2, columnspacing=0.8)
-    a.set_title("(a) interventions", fontsize=7.5)
+             fontsize=6.5, loc="upper left", borderaxespad=0, handlelength=1.0, columnspacing=0.6)
+    a.set_title("(a) interventions", fontsize=8.5)
     b = ax[1]
     sf = pd.read_csv(os.path.join(ROOT, "figures", "freq_single.csv")); g = sf[sf.pair == "matched"]
     cols = ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e"]
@@ -350,20 +353,8 @@ def fig_combo(mode):
         h_ = g[g.seed == s_]
         b.scatter(100 * h_.drop_lam0, 100 * h_.drop_lam2, s=5, color=cols[s_])
     b.plot([0, 35], [0, 35], color=MUTED, ls="--", lw=0.7); b.set_xlim(0, 35); b.set_ylim(0, 35)
-    b.set_xlabel("acc. lost, λ=0 (pts)"); b.set_ylabel("acc. lost, λ=2 (pts)"); b.set_title("(b) one shared freq.", fontsize=7.5)
-    c_ = ax[2]
-    q = pd.read_csv(os.path.join(ROOT, "figures", "h2_q.csv")).pivot(index="seed", columns="network", values="q")
-    ref = q["stablemax_wd2 80k"]
-    comps = [("stablemax_wd0 80k", L0, "λ=0"), ("untrained (epoch 0)", GRAY, "untr."), ("softmax_wd0 80k", GOLD, "no gen.")]
-    for j, (col, cc, _) in enumerate(comps):
-        d = (q[col] - ref).values
-        c_.scatter(j + np.linspace(-0.12, 0.12, 5), d, s=5, color=cc)
-        mu, se = d.mean(), d.std(ddof=1) / np.sqrt(5)
-        c_.errorbar(j + 0.3, mu, yerr=2.776 * se, fmt="s", color=INK, ms=2, capsize=1.5, lw=0.8)
-    c_.axhspan(-0.05, 0.05, color="#E6E9EE", lw=0, zorder=0); c_.axhline(0, color="#9AA6B8", lw=0.5)
-    c_.set_xticks(range(3)); c_.set_xticklabels([x[2] for x in comps]); c_.set_ylim(-0.06, 0.06)
-    c_.set_ylabel("q − q(λ=2)"); c_.set_title("(c) H2, paired", fontsize=7.5)
-    d_ = ax[3]
+    b.set_xlabel("acc. lost, λ=0 (pts)"); b.set_ylabel("acc. lost, λ=2 (pts)"); b.set_title("(b) one freq.", fontsize=8.5)
+    d_ = ax[2]
     mp = os.path.join(ROOT, "figures", "modulus.csv")
     if os.path.exists(mp):
         md = pd.read_csv(mp)
@@ -373,9 +364,29 @@ def fig_combo(mode):
                 d_.scatter(j + off + np.linspace(-0.06, 0.06, len(v)), v.k90_final, s=5, color=cc,
                            facecolors=[cc if t == t else "white" for t in v.t99], lw=0.6)
         d_.set_xticks(range(3)); d_.set_xticklabels(["97", "113", "114"]); d_.set_xlabel("modulus p")
-    d_.set_ylabel("k90 at 80k"); d_.set_ylim(0, 50); d_.set_title("(d) other moduli", fontsize=7.5)
+    d_.set_ylabel("k90 at 80k"); d_.set_ylim(0, 50); d_.set_title("(c) moduli", fontsize=8.5)
     save(fig, "combo", mode)
 
+
+
+# ------------------------------------------------------------------ report appendix: H2 paired difference in q
+def fig_h2app(mode):
+    if mode == "slide":
+        return
+    style(8.5)
+    fig, c_ = plt.subplots(figsize=(2.9, 1.9), layout="constrained")
+    q = pd.read_csv(os.path.join(ROOT, "figures", "h2_q.csv")).pivot(index="seed", columns="network", values="q")
+    ref = q["stablemax_wd2 80k"]
+    comps = [("stablemax_wd0 80k", L0, "λ=0"), ("untrained (epoch 0)", GRAY, "init"), ("softmax_wd0 80k", GOLD, "Softmax\nλ=0")]
+    for j, (col, cc, _) in enumerate(comps):
+        d = (q[col] - ref).values
+        c_.scatter(j + np.linspace(-0.12, 0.12, 5), d, s=5, color=cc)
+        mu, se = d.mean(), d.std(ddof=1) / np.sqrt(5)
+        c_.errorbar(j + 0.3, mu, yerr=2.776 * se, fmt="s", color=INK, ms=2, capsize=1.5, lw=0.8)
+    c_.axhspan(-0.05, 0.05, color="#E6E9EE", lw=0, zorder=0); c_.axhline(0, color="#9AA6B8", lw=0.5)
+    c_.set_xticks(range(3)); c_.set_xticklabels([x[2] for x in comps], fontsize=6.5, linespacing=0.95); c_.set_xlim(-0.4, 2.55); c_.set_ylim(-0.06, 0.06)
+    c_.set_ylabel("q − q(λ=2)"); c_.set_title("H2: paired Δq", fontsize=8.5)
+    save(fig, "h2app", mode)
 
 
 # ------------------------------------------------------------------ slide 7, simplified: one line per intervention
@@ -607,7 +618,7 @@ def fig_mod_dumbbell(mode):
     save(fig, "modulus", mode)
 
 
-FIGS = dict(combo=fig_combo, main=fig_main, grok=fig_grok, gap=fig_gap_simple, sweep=fig_sweep, switch=fig_switch_lines, switch_bars=fig_switch_simple, roles=fig_roles_simple, gap_old=fig_gap, roles_old=fig_roles, switch2=fig_switch2, modulus=fig_mod_dumbbell, modulus_bars=fig_modgap, switch_old=fig_switch, modulus_old=fig_modulus)
+FIGS = dict(combo=fig_combo, main=fig_main, h2app=fig_h2app, grok=fig_grok, gap=fig_gap_simple, sweep=fig_sweep, switch=fig_switch_lines, switch_bars=fig_switch_simple, roles=fig_roles_simple, gap_old=fig_gap, roles_old=fig_roles, switch2=fig_switch2, modulus=fig_mod_dumbbell, modulus_bars=fig_modgap, switch_old=fig_switch, modulus_old=fig_modulus)
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(FIGS)
