@@ -1,0 +1,16 @@
+{
+  "loss": "stablemax",
+  "wd": 1.0,
+  "ortho": false,
+  "seed": 3,
+  "epochs": 80000,
+  "lr": 0.01,
+  "beta2": 0.999,
+  "eps": 1e-25,
+  "train_frac": 0.4,
+  "log_every": 100,
+  "ckpt_every": 2000,
+  "out": "runs",
+  "name": "stablemax_wd1_seed3",
+  "threads": 2
+}

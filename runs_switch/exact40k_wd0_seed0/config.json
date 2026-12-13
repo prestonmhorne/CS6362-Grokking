@@ -1,0 +1,19 @@
+{
+  "loss": "stablemax_exact",
+  "wd": 0.0,
+  "ortho": false,
+  "seed": 0,
+  "epochs": 40000,
+  "lr": 0.01,
+  "beta2": 0.999,
+  "eps": 1e-25,
+  "p": 113,
+  "train_frac": 0.4,
+  "log_every": 100,
+  "ckpt_every": 2000,
+  "out": "runs_switch",
+  "name": "exact40k_wd0_seed0",
+  "threads": 2,
+  "init_from": "runs/stablemax_wd0_seed0/checkpoints/epoch_080000.pt",
+  "init_ref": null
+}

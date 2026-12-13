@@ -1,0 +1,19 @@
+{
+  "loss": "stablemax",
+  "wd": 2.0,
+  "ortho": false,
+  "seed": 1,
+  "epochs": 80000,
+  "lr": 0.01,
+  "beta2": 0.999,
+  "eps": 1e-25,
+  "p": 97,
+  "train_frac": 0.4,
+  "log_every": 100,
+  "ckpt_every": 2000,
+  "out": "runs_mod",
+  "name": "p97_stablemax_wd2_seed1",
+  "threads": 2,
+  "init_from": null,
+  "init_ref": null
+}

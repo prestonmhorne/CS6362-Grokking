@@ -1,0 +1,18 @@
+{
+  "loss": "stablemax",
+  "wd": 0.0,
+  "ortho": false,
+  "seed": 1,
+  "epochs": 5000,
+  "lr": 0.01,
+  "beta2": 0.999,
+  "eps": 1e-25,
+  "train_frac": 0.4,
+  "log_every": 100,
+  "ckpt_every": 2000,
+  "out": "runs_switch",
+  "name": "switch_wd0_seed1",
+  "threads": 2,
+  "init_from": "runs/stablemax_wd0_seed1/checkpoints/epoch_071400.pt",
+  "init_ref": null
+}

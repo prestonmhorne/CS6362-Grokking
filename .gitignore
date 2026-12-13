@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# Tracked: the experiment code (train.py, grok/, scripts/, requirements.txt, README.md) and each run's metrics.csv + config.json.
+# Everything below stays on disk but out of git.
+docs/
+slides/
+figures/
+RESULTS.md
+runs_partial_seed3/
+
+# run directories: keep only metrics.csv and config.json
+runs*/**/checkpoints/
+runs*/logs/
+runs*/**/*.log
+runs*/**/*.pt
+runs_logs/
+runs_overlap/
