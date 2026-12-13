@@ -150,7 +150,7 @@ def fig_main(mode):
     b = ax[1]
     for s_ in SEEDS:
         r0, r2 = m(f"runs/stablemax_wd0_seed{s_}"), lam2_curve(s_)
-        for r, c in ((r0, L0), (r2, L2)):
+        for r, c in ((r2, L2), (r0, L0)):  # lambda=0 drawn last, on top
             r = r.dropna(subset=["k90"])
             b.plot(np.clip(100 - 100 * r.test_acc, 0.01, None), r.k90, color=c, lw=0.8, alpha=0.8)
         b.scatter(max(100 - 100 * r0.test_acc.iloc[-1], 0.01), r0.k90.iloc[-1], color=L0, s=8, zorder=4)
