@@ -6,12 +6,12 @@ A small ReLU network trained on (a + b) mod 113 first memorizes the training pai
 (grokking). We compare training with and without weight decay (λ) and measure how many Fourier frequencies the
 first layer uses (k90: the fewest frequencies holding 90% of the first-layer energy; lower = sparser).
 
-This is our own float64 implementation of the anchor paper's setup (Prieto et al., ICLR 2025). All code is written
-by us; we read the authors' public repository (commit 720d244) only to confirm settings the paper leaves implicit,
-and no code from it was copied or imported: bias-free MLP 226→200→200→113, full-batch AdamW, lr 0.01, β₂ 0.999,
-ε 1e-25, StableMax as in their Eq. 6, ⊥AdamW projecting each tensor's gradient and rescaling it to the original
-norm. Unlike their default (float32 weights, float64 loss), everything here is float64, and every arm uses
-β₂ 0.999 (no per-arm tuning).
+This is our own float64 implementation of the anchor paper's setup (Prieto et al., ICLR 2025): bias-free MLP
+226→200→200→113, full-batch AdamW, lr 0.01, β₂ 0.999, ε 1e-25, StableMax as in their Eq. 6, ⊥AdamW projecting each
+tensor's gradient and rescaling it to the original norm. Unlike their default (float32 weights, float64 loss),
+everything here is float64, and every arm uses β₂ 0.999 (no per-arm tuning). No code was copied or imported from the
+authors' repository; we read it only to confirm settings the paper leaves implicit. We used an LLM (Claude) as a
+coding assistant; see the Use of LLMs section of our report.
 
 ## What is in this repository
 
@@ -39,7 +39,8 @@ The seed fixes both the train/test split and the initialization, so runs with th
 |---|---|---|
 | Five arms, seeds 0–4, 80k epochs | `runs/{stablemax,softmax}_wd{2,0}_seed*`, `runs/ortho_softmax_seed*` | `scripts/run_arms.sh 0 1 2 3 4` |
 | λ sweep, StableMax λ ∈ {0.1, 0.5, 1}, seeds 0–4 | `runs/stablemax_wd{0.1,0.5,1}_seed*` | `scripts/run_sweep.sh 0 1 2 3 4` |
-| Logged every epoch, first 1,000 epochs (exact grokking epoch) | `runs_perepoch/*` | `scripts/run_perepoch.sh 0 1 2 3 4` |
+| Logged every epoch, first 1,000 epochs (exact grokking epoch) | `runs_perepoch/{stablemax_wd2,softmax_wd2,ortho_softmax}_seed*` | `scripts/run_perepoch.sh 0 1 2 3 4` |
+| Same, for the modulus ablation (StableMax λ=2, p ∈ {114, 97}, seeds 0–4) | `runs_perepoch/p{114,97}_stablemax_wd2_seed*` | `python train.py --p 114 --loss stablemax --wd 2 --seed S --epochs 1000 --log-every 1 --out runs_perepoch --name p114_stablemax_wd2_seedS` (and `--p 97`) |
 | StableMax λ=0, seed 0, 200k epochs | `runs_long/stablemax_wd0_seed0_long` | `python train.py --loss stablemax --wd 0 --seed 0 --epochs 200000 --out runs_long --name stablemax_wd0_seed0_long` |
 | Weight decay switched on after training | `runs_switch/switch_wd{2,0}_seed{1,3}`, `runs_switch/switch80k_wd{2,0}_seed{0,2,4}` | see below |
 | Shrink-only control | `runs_switch/shrink_wd0_seed{1,3}`, `runs_switch/shrink40k_wd0_seed{1,3}` | see below |
@@ -104,12 +105,12 @@ assemble a deck from `slides/` (HTML, PowerPoint and PDF). The slides themselves
 
 ## Layout
 
-- `grok/data.py`: all 113² pairs, seeded 40/60 split, one-hot inputs
+- `grok/data.py`: all p² pairs (p = 113 by default), seeded 40/60 split, one-hot inputs
 - `grok/model.py`: MLP, StableMax / Softmax cross-entropy, ⊥AdamW
 - `grok/metrics.py`: first-layer Fourier energy, k90 and related cutoffs, projection of the initialization, k_func
 - `train.py`: one run (`python train.py --help`)
 - `scripts/`: launchers (`run_*.sh`), checks, shrink step and analysis (above)
-- `runs/`, `runs_perepoch/`, `runs_long/`, `runs_switch/`: `config.json` and `metrics.csv` per run
+- `runs/`, `runs_perepoch/`, `runs_long/`, `runs_switch/`, `runs_mod/`: `config.json` and `metrics.csv` per run
 
 ## Reproducibility
 
