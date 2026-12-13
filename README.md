@@ -40,7 +40,7 @@ The seed fixes both the train/test split and the initialization, so runs with th
 | Five arms, seeds 0–4, 80k epochs | `runs/{stablemax,softmax}_wd{2,0}_seed*`, `runs/ortho_softmax_seed*` | `scripts/run_arms.sh 0 1 2 3 4` |
 | λ sweep, StableMax λ ∈ {0.1, 0.5, 1}, seeds 0–4 | `runs/stablemax_wd{0.1,0.5,1}_seed*` | `scripts/run_sweep.sh 0 1 2 3 4` |
 | Logged every epoch, first 1,000 epochs (exact grokking epoch) | `runs_perepoch/{stablemax_wd2,softmax_wd2,ortho_softmax}_seed*` | `scripts/run_perepoch.sh 0 1 2 3 4` |
-| Same, for the modulus ablation (StableMax λ=2, p ∈ {114, 97}, seeds 0–4) | `runs_perepoch/p{114,97}_stablemax_wd2_seed*` | `python train.py --p 114 --loss stablemax --wd 2 --seed S --epochs 1000 --log-every 1 --out runs_perepoch --name p114_stablemax_wd2_seedS` (and `--p 97`) |
+| Same, for the modulus ablation (StableMax λ=2, p ∈ {114, 97}, seeds 0–4) | `runs_perepoch/p{114,97}_stablemax_wd2_seed*` | `python train.py --p 114 --loss stablemax --wd 2 --seed S --epochs 1000 --log-every 1 --ckpt-every 1000000 --out runs_perepoch --name p114_stablemax_wd2_seedS` (and `--p 97`) |
 | StableMax λ=0, seed 0, 200k epochs | `runs_long/stablemax_wd0_seed0_long` | `python train.py --loss stablemax --wd 0 --seed 0 --epochs 200000 --out runs_long --name stablemax_wd0_seed0_long` |
 | Weight decay switched on after training | `runs_switch/switch_wd{2,0}_seed{1,3}`, `runs_switch/switch80k_wd{2,0}_seed{0,2,4}` | see below |
 | Shrink-only control | `runs_switch/shrink_wd0_seed{1,3}`, `runs_switch/shrink40k_wd0_seed{1,3}` | see below |
